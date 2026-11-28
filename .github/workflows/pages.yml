@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -18,11 +18,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Classic branch deploy. Works when Settings → Pages → Source is "Deploy from a branch" (gh-pages / root).
+  publish-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish pages/ to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./pages
+          publish_branch: gh-pages
+          force_orphan: true
+
+  # Official GitHub Actions Pages deploy (Settings → Pages → Source = GitHub Actions).
+  deploy-actions:
+    needs: publish-branch
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5

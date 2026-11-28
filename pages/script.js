@@ -3,13 +3,14 @@ document.querySelectorAll(".copy").forEach((btn) => {
     const id = btn.getAttribute("data-copy");
     const el = document.getElementById(id);
     if (!el) return;
-    const text = el.textContent.trim();
+    const text = el.textContent.replace(/^\n/, "").replace(/\n$/, "");
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(text.trim());
+      const prev = btn.textContent;
       btn.textContent = "Copied";
       btn.classList.add("copied");
       setTimeout(() => {
-        btn.textContent = "Copy";
+        btn.textContent = prev;
         btn.classList.remove("copied");
       }, 1400);
     } catch {

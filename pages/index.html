@@ -3,57 +3,75 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>HostMCP — Setup</title>
-  <meta name="description" content="One-command install for HostMCP: remote MCP with OAuth for your Linux server."/>
+  <title>HostMCP setup</title>
+  <meta name="description" content="Install HostMCP on a Linux VPS, get an HTTPS MCP URL, and connect Claude, Cursor, or ChatGPT with OAuth."/>
+  <meta property="og:title" content="HostMCP setup"/>
+  <meta property="og:description" content="One-command remote MCP for your Linux server."/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="styles.css"/>
 </head>
 <body>
-  <div class="bg"></div>
-  <main>
-    <header class="hero">
-      <p class="eyebrow">Self-hosted · Rust · MCP</p>
-      <h1>HostMCP</h1>
-      <p class="lead">One command on your VPS. HTTPS MCP URL. Browser OAuth. Full shell control from Claude, Cursor, or ChatGPT.</p>
-    </header>
+  <div class="atmosphere" aria-hidden="true"></div>
 
-    <section id="install">
-      <h2>1. Install</h2>
-      <p>Point a DNS A/AAAA record at your server, then run as root:</p>
-      <div class="cmd">
-        <pre id="install-cmd">curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash</pre>
-        <button type="button" class="copy" data-copy="install-cmd">Copy</button>
+  <header class="top">
+    <a class="brand" href="#top">HostMCP</a>
+    <nav>
+      <a href="#install">Install</a>
+      <a href="#connect">Connect</a>
+      <a href="#tools">Tools</a>
+      <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="kicker">Self-hosted MCP for Linux</p>
+      <h1>HostMCP</h1>
+      <p class="lead">Install on a VPS. Get an HTTPS MCP endpoint. Sign in once with OAuth. Your AI client can run shell and file tools on that machine.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#install">Install now</a>
+        <a class="btn ghost" href="https://github.com/JaznanOfficial/jazpanel/releases">Releases</a>
       </div>
-      <p class="hint">The installer prompts for domain, username, and password, then starts the service and configures Caddy + Let’s Encrypt. Point DNS at the box first (ports 80/443 open).</p>
-      <ul class="checklist">
-        <li>Debian / Ubuntu x86_64 or arm64</li>
-        <li>Ports 80 and 443 open</li>
-        <li>Domain already resolving to the box</li>
-      </ul>
     </section>
 
-    <section id="url">
-      <h2>2. Open your setup page</h2>
-      <p>After install finishes, open:</p>
+    <section id="install" class="panel">
+      <h2>Install</h2>
+      <p>Point a DNS A or AAAA record at the server. Open ports 80 and 443. Then run as root on Debian or Ubuntu:</p>
+      <div class="cmd">
+        <pre id="install-cmd">curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash</pre>
+        <button type="button" class="copy" data-copy="install-cmd" aria-label="Copy install command">Copy</button>
+      </div>
+      <p>The script asks for your domain, admin username, and password. It installs the binary, starts the service, and puts Caddy in front with Let's Encrypt.</p>
+      <ul class="reqs">
+        <li>Debian or Ubuntu, x86_64 or arm64</li>
+        <li>DNS already resolving to the box</li>
+        <li>Ports 80 and 443 reachable from the internet</li>
+      </ul>
+      <p class="note">Automation still works with <code>DOMAIN=...</code>, <code>HOSTMCP_PASSWORD=...</code>, or <code>bash -s -- your.domain</code>.</p>
+    </section>
+
+    <section id="after" class="panel">
+      <h2>After install</h2>
+      <p>Open the on-server setup page:</p>
       <pre class="plain">https://YOUR_DOMAIN/</pre>
-      <p>That page shows your MCP URL:</p>
+      <p>MCP URL for clients:</p>
       <pre class="plain">https://YOUR_DOMAIN/mcp</pre>
     </section>
 
-    <section id="connect">
-      <h2>3. Connect an AI client</h2>
+    <section id="connect" class="panel">
+      <h2>Connect a client</h2>
 
       <h3>Claude Code</h3>
       <div class="cmd">
         <pre id="claude-cmd">claude mcp add --transport http hostmcp https://YOUR_DOMAIN/mcp</pre>
-        <button type="button" class="copy" data-copy="claude-cmd">Copy</button>
+        <button type="button" class="copy" data-copy="claude-cmd" aria-label="Copy Claude command">Copy</button>
       </div>
-      <p class="hint">Then run <code>/mcp</code> and complete browser OAuth with the username/password from install.</p>
+      <p>Run <code>/mcp</code>, open the browser login, and use the username and password from install.</p>
 
       <h3>Cursor</h3>
-      <p>Add to <code>~/.cursor/mcp.json</code>:</p>
+      <p>Put this in <code>~/.cursor/mcp.json</code>:</p>
       <div class="cmd">
         <pre id="cursor-cmd">{
   "mcpServers": {
@@ -62,39 +80,39 @@
     }
   }
 }</pre>
-        <button type="button" class="copy" data-copy="cursor-cmd">Copy</button>
+        <button type="button" class="copy" data-copy="cursor-cmd" aria-label="Copy Cursor config">Copy</button>
       </div>
-      <p class="hint">Cursor opens the HostMCP login page for one-click OAuth.</p>
+      <p>Cursor opens the HostMCP login page for OAuth.</p>
 
-      <h3>ChatGPT / other remote MCP clients</h3>
-      <p>Create a custom connector with URL <code>https://YOUR_DOMAIN/mcp</code>. OAuth is discovered automatically.</p>
+      <h3>ChatGPT and other remote MCP clients</h3>
+      <p>Add a custom connector with URL <code>https://YOUR_DOMAIN/mcp</code>. The client discovers OAuth from protected-resource metadata.</p>
     </section>
 
-    <section id="tools">
-      <h2>4. What the agent can do</h2>
-      <div class="tools">
-        <div>
-          <strong>shell</strong>
-          <span>Run commands via bash (inline or background jobs)</span>
-        </div>
-        <div>
-          <strong>fs</strong>
-          <span>read / write / list / stat / mkdir / rm</span>
-        </div>
-        <div>
-          <strong>job</strong>
-          <span>poll / list / kill long-running jobs</span>
-        </div>
+    <section id="tools" class="panel">
+      <h2>Tools</h2>
+      <div class="tool-grid">
+        <article>
+          <h3><code>shell</code></h3>
+          <p>Runs <code>/bin/bash -lc</code>. Short commands return output inline. Longer work returns a job id.</p>
+        </article>
+        <article>
+          <h3><code>fs</code></h3>
+          <p>read, write, list, stat, mkdir, rm. Size limits apply on read and write.</p>
+        </article>
+        <article>
+          <h3><code>job</code></h3>
+          <p>poll, list, or kill background shell jobs.</p>
+        </article>
       </div>
     </section>
 
-    <section id="security" class="warn">
+    <section id="security" class="panel warn">
       <h2>Security</h2>
-      <p>HostMCP is root-equivalent remote access for an authenticated AI client. Use a dedicated VPS, a strong password, and HTTPS only. Passwordless sudo for the service user is on by default. Read the full threat model in <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+      <p>An authenticated client gets shell access as the HostMCP service user. Passwordless sudo is on by default. Use a dedicated VPS, a strong password, and HTTPS only. Details are in <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">SECURITY.md</a>.</p>
     </section>
 
-    <section id="manual">
-      <h2>Manual / develop</h2>
+    <section id="develop" class="panel">
+      <h2>Local development</h2>
       <div class="cmd">
         <pre id="dev-cmd">cargo build -p hostmcp --release
 export HOSTMCP_DATA_DIR=./data
@@ -102,19 +120,20 @@ export HOSTMCP_BIND=127.0.0.1:8787
 export HOSTMCP_PUBLIC_URL=http://127.0.0.1:8787
 ./target/release/hostmcp set-auth admin
 ./target/release/hostmcp serve</pre>
-        <button type="button" class="copy" data-copy="dev-cmd">Copy</button>
+        <button type="button" class="copy" data-copy="dev-cmd" aria-label="Copy development commands">Copy</button>
       </div>
-      <p class="hint">Put Caddy (or any reverse proxy) in front for TLS in production. See the repo <code>deploy/</code> folder.</p>
+      <p>For production TLS, put Caddy in front. See <code>deploy/</code> in the repo.</p>
     </section>
-
-    <footer>
-      <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a>
-      <span>·</span>
-      <a href="https://github.com/JaznanOfficial/jazpanel/releases">Releases</a>
-      <span>·</span>
-      <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">Security</a>
-    </footer>
   </main>
+
+  <footer class="foot">
+    <span>HostMCP</span>
+    <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a>
+    <a href="https://github.com/JaznanOfficial/jazpanel/releases">Releases</a>
+    <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">Security</a>
+    <span>MIT</span>
+  </footer>
+
   <script src="script.js"></script>
 </body>
 </html>
