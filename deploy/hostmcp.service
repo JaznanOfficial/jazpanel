@@ -1,0 +1,25 @@
+[Unit]
+Description=HostMCP remote MCP agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hostmcp
+Group=hostmcp
+Environment=HOSTMCP_DATA_DIR=/var/lib/hostmcp
+Environment=HOSTMCP_BIND=127.0.0.1:8787
+EnvironmentFile=-/etc/hostmcp/env
+ExecStart=/usr/local/bin/hostmcp serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=false
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=true
+ReadWritePaths=/var/lib/hostmcp /tmp
+AmbientCapabilities=
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
