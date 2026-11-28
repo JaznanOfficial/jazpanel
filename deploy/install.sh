@@ -146,7 +146,7 @@ maybe_firewall() {
 
 print_banner() {
   local ver url
-  ver="$(/usr/local/bin/hostmcp version 2>/dev/null | awk '{print $2}' || echo '0.2.0')"
+  ver="$(/usr/local/bin/hostmcp version 2>/dev/null | awk '{print $2}' || echo '0.2.1')"
   url="${PUBLIC_URL}"
 
   printf '\n'

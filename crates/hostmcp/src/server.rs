@@ -33,11 +33,16 @@ pub async fn run(state: Arc<AppState>) -> Result<()> {
     let bind = state.config.bind.clone();
     let public = state.config.public_url.clone();
 
+    // rmcp defaults allowed_hosts to loopback only (DNS-rebinding guard for
+    // local MCP). HostMCP is a remote server, so Cursor/Claude send Host:
+    // YOUR_IP:8787 (or a domain) and get 403 unless we clear that list.
+    let mcp_config = StreamableHttpServerConfig::default().disable_allowed_hosts();
+
     let state_for_factory = state.clone();
     let mcp_service = StreamableHttpService::new(
         move || Ok(HostMcp::new(state_for_factory.clone())),
         Arc::new(LocalSessionManager::default()),
-        StreamableHttpServerConfig::default(),
+        mcp_config,
     );
 
     let protected = Router::new()
