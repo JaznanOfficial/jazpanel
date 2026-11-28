@@ -23,10 +23,10 @@
       <h2>1. Install</h2>
       <p>Point a DNS A/AAAA record at your server, then run as root:</p>
       <div class="cmd">
-        <pre id="install-cmd">DOMAIN=mcp.example.com curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash</pre>
+        <pre id="install-cmd">curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash</pre>
         <button type="button" class="copy" data-copy="install-cmd">Copy</button>
       </div>
-      <p class="hint">Replace <code>mcp.example.com</code> with your domain. The installer sets the admin password, starts the service, and configures Caddy + Let’s Encrypt.</p>
+      <p class="hint">The installer prompts for domain, username, and password, then starts the service and configures Caddy + Let’s Encrypt. Point DNS at the box first (ports 80/443 open).</p>
       <ul class="checklist">
         <li>Debian / Ubuntu x86_64 or arm64</li>
         <li>Ports 80 and 443 open</li>

@@ -5,10 +5,10 @@
 Install on a VPS, get an HTTPS MCP URL, connect Claude / Cursor / ChatGPT with one-click OAuth, and let the agent use shell + filesystem tools on that host.
 
 ```bash
-DOMAIN=mcp.example.com curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash
 ```
 
-Open `https://mcp.example.com/` for the on-server setup page and MCP URL (`https://mcp.example.com/mcp`).
+The installer asks for your domain, admin username, and password. Open `https://YOUR_DOMAIN/` for the on-server setup page and MCP URL (`https://YOUR_DOMAIN/mcp`).
 
 Full install guide: [jaznanofficial.github.io/jazpanel](https://jaznanofficial.github.io/jazpanel/)
 
