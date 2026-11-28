@@ -3,9 +3,9 @@ document.querySelectorAll(".copy").forEach((btn) => {
     const id = btn.getAttribute("data-copy");
     const el = document.getElementById(id);
     if (!el) return;
-    const text = el.textContent.replace(/^\n/, "").replace(/\n$/, "");
+    const text = el.textContent.replace(/^\n/, "").replace(/\n$/, "").trim();
     try {
-      await navigator.clipboard.writeText(text.trim());
+      await navigator.clipboard.writeText(text);
       const prev = btn.textContent;
       btn.textContent = "Copied";
       btn.classList.add("copied");
