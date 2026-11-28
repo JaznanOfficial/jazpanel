@@ -494,11 +494,11 @@ print_banner() {
     echo ""
     echo -e "${CYAN}${BOLD}"
     cat << 'BANNER'
-    ____             __   ____                  __
-   / __ \____  _____/ /__/ __ \____ _____  ___  / /
-  / / / / __ \/ ___/ //_/ /_/ / __ `/ __ \/ _ \/ /
- / /_/ / /_/ / /__/ ,< / ____/ /_/ / / / /  __/ /
-/_____/\____/\___/_/|_/_/    \__,_/_/ /_/\___/_/
+       __            ____                   __
+      / /___ _____  / __ \____ _____  ___  / /
+ __  / / __ `/_  / / /_/ / __ `/ __ \/ _ \/ / 
+/ /_/ / /_/ / / /_/ ____/ /_/ / / / /  __/ /  
+\____/\__,_/ /___/_/    \__,_/_/ /_/\___/_/   
 BANNER
     echo -e "${NC}"
     echo -e "  ${BOLD}Your server. Your rules. Your panel.${NC}"
@@ -1107,7 +1107,9 @@ download_binaries() {
     fi
 
     if [ -z "$RELEASE_TAG" ]; then
-        error "Could not determine latest release. Check https://github.com/${GITHUB_REPO}/releases"
+        error "No GitHub Release found for ${GITHUB_REPO}."
+        error "Check https://github.com/${GITHUB_REPO}/releases — a tagged release with jazpanel-* binaries is required."
+        error "Workaround: BUILD_FROM_SOURCE=1 bash scripts/install.sh (needs Rust + ~3GB RAM)."
         exit 1
     fi
     INSTALLED_VERSION="$RELEASE_TAG"

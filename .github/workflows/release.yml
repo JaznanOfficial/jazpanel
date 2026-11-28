@@ -53,7 +53,7 @@ jobs:
 
           ---
 
-          **Install:** `curl -sL github.com/JaznanOfficial/jazpanel/install.sh | bash`
+          **Install:** `curl -sL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/scripts/install.sh | sudo bash`
 
           Every release is installed on a throwaway VPS and driven as a user before
           it ships. What that means, and what it has found, is written up at

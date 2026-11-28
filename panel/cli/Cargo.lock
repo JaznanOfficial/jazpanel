@@ -197,8 +197,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "dockpanel"
-version = "2.242.7"
+name = "jazpanel"
+version = "2.242.8"
 dependencies = [
  "clap",
  "clap_complete",

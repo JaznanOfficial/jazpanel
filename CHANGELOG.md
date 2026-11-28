@@ -1,10 +1,20 @@
 # Changelog
 
-All notable changes to DockPanel will be documented in this file.
+All notable changes to JazPanel will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
+
+## [2.242.8]
+
+### Installer: JazPanel banner and first published release binaries
+
+The setup banner ASCII art still spelled DockPanel after the fork rename; it now spells JazPanel.
+This is the first tagged GitHub Release with `jazpanel-*` pre-built binaries so the default
+`curl …/scripts/install.sh | sudo bash` path can finish without `BUILD_FROM_SOURCE=1`.
+If no release is found, the installer says so and points at the build-from-source workaround.
+The release notes footer now links the correct raw install URL.
 
 ### Menu Options: choose what each role sees (#131)
 

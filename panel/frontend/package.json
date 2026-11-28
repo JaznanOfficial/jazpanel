@@ -1,7 +1,7 @@
 {
   "name": "jazpanel-frontend",
   "private": true,
-  "version": "2.242.7",
+  "version": "2.242.8",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
