@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>HostMCP setup</title>
+  <meta name="description" content="Install HostMCP on a Linux VPS, open the web setup UI, and connect Claude, Cursor, or ChatGPT with OAuth."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650;9..144,700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <!-- Absolute paths so /jazpanel (no trailing slash) still loads assets -->
+  <link rel="stylesheet" href="/jazpanel/styles.css"/>
+  <style>
+    /* Critical fallback if styles.css fails to load */
+    body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;background:#f3f6f2;color:#14201a}
+    .shell{max-width:880px;margin:0 auto;padding:0 24px}
+  </style>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="#top">HostMCP</a>
+      <nav>
+        <a href="#install">Install</a>
+        <a href="#setup">Setup</a>
+        <a href="#connect">Connect</a>
+        <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="hero">
+      <p class="kicker">Self-hosted MCP for Linux</p>
+      <h1>HostMCP</h1>
+      <p class="lead">Install on a VPS. Open the web UI on your server IP. Create an admin account. Connect Claude, Cursor, or ChatGPT with OAuth.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#install">Install now</a>
+        <a class="btn ghost" href="https://github.com/JaznanOfficial/jazpanel/releases">Releases</a>
+      </div>
+    </section>
+
+    <section id="install" class="panel">
+      <div class="panel-head">
+        <span class="step">1</span>
+        <h2>Install</h2>
+      </div>
+      <p>Run as root on Debian or Ubuntu. The terminal will not ask for a domain or password.</p>
+      <div class="cmd">
+        <pre id="install-cmd">curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash</pre>
+        <button type="button" class="copy" data-copy="install-cmd">Copy</button>
+      </div>
+      <p>You get a HostMCP banner and a URL such as <code>http://YOUR_IP:8787</code>.</p>
+      <ul class="reqs">
+        <li>Debian or Ubuntu (x86_64 or arm64)</li>
+        <li>TCP port 8787 open on the firewall</li>
+      </ul>
+    </section>
+
+    <section id="setup" class="panel">
+      <div class="panel-head">
+        <span class="step">2</span>
+        <h2>Open the setup UI</h2>
+      </div>
+      <pre class="plain">http://YOUR_SERVER_IP:8787</pre>
+      <p>Create your admin username and password in the browser. The console then shows the MCP URL and client commands.</p>
+    </section>
+
+    <section id="connect" class="panel">
+      <div class="panel-head">
+        <span class="step">3</span>
+        <h2>Connect a client</h2>
+      </div>
+      <p>Use the MCP URL from the console (often <code>http://YOUR_IP:8787/mcp</code>).</p>
+
+      <h3>Claude Code</h3>
+      <div class="cmd">
+        <pre id="claude-cmd">claude mcp add --transport http hostmcp http://YOUR_SERVER_IP:8787/mcp</pre>
+        <button type="button" class="copy" data-copy="claude-cmd">Copy</button>
+      </div>
+      <p>Run <code>/mcp</code> and finish browser OAuth with your admin account.</p>
+
+      <h3>Cursor</h3>
+      <p>Add this to <code>~/.cursor/mcp.json</code>:</p>
+      <div class="cmd">
+        <pre id="cursor-cmd">{
+  "mcpServers": {
+    "hostmcp": {
+      "url": "http://YOUR_SERVER_IP:8787/mcp"
+    }
+  }
+}</pre>
+        <button type="button" class="copy" data-copy="cursor-cmd">Copy</button>
+      </div>
+
+      <h3>ChatGPT and other clients</h3>
+      <p>Add a custom connector with the same MCP URL. OAuth is discovered automatically.</p>
+    </section>
+
+    <section id="tools" class="panel">
+      <div class="panel-head">
+        <span class="step">4</span>
+        <h2>Tools</h2>
+      </div>
+      <div class="tool-grid">
+        <article>
+          <h3><code>shell</code></h3>
+          <p>Runs <code>/bin/bash -lc</code>. Short commands return output inline. Longer work returns a job id.</p>
+        </article>
+        <article>
+          <h3><code>fs</code></h3>
+          <p>read, write, list, stat, mkdir, rm. Size limits apply on read and write.</p>
+        </article>
+        <article>
+          <h3><code>job</code></h3>
+          <p>poll, list, or kill background shell jobs.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="security" class="panel warn">
+      <h2>Security</h2>
+      <p>An authenticated client gets shell access as the HostMCP service user. Passwordless sudo is on by default. Prefer a dedicated VPS and a strong admin password. See <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot shell">
+    <span>HostMCP</span>
+    <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a>
+    <a href="https://github.com/JaznanOfficial/jazpanel/releases">Releases</a>
+    <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">Security</a>
+    <span>MIT</span>
+  </footer>
+
+  <script src="/jazpanel/script.js"></script>
+</body>
+</html>
