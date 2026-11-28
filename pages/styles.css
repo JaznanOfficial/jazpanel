@@ -119,14 +119,22 @@ section strong { color: var(--text); font-weight: 600; }
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 0.9rem 1rem;
-  overflow-x: auto;
+  overflow-x: visible;
   font-family: var(--mono);
   font-size: 0.8rem;
   line-height: 1.45;
   color: #d5dbe3;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
-.cmd code { font-family: inherit; white-space: pre; }
+.cmd code {
+  font-family: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  word-break: inherit;
+}
 
 .copy {
   margin-top: 0.65rem;
