@@ -113,6 +113,7 @@ const PublicStatusPage = lazyRetry(() => import("./pages/PublicStatusPage"));
 const SecretsManager = lazyRetry(() => import("./pages/SecretsManager"));
 const Notifications = lazyRetry(() => import("./pages/Notifications"));
 const Integrations = lazyRetry(() => import("./pages/Integrations"));
+const Mcp = lazyRetry(() => import("./pages/Mcp"));
 const Users = lazyRetry(() => import("./pages/Users"));
 const ContainerPolicies = lazyRetry(() => import("./pages/ContainerPolicies"));
 const System = lazyRetry(() => import("./pages/System"));
@@ -173,6 +174,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/incidents" element={<Navigate to="/monitoring?tab=statuspage" replace />} />
               <Route path="/secrets" element={<SecretsManager />} />
               <Route path="/integrations" element={<Integrations />} />
+              <Route path="/mcp" element={<Mcp />} />
               <Route path="/webhooks" element={<Navigate to="/integrations" replace />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/monitoring" element={<Monitoring />} />

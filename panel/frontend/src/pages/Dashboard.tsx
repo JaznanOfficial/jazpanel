@@ -332,8 +332,12 @@ export default function Dashboard() {
   const [showAddBookmark, setShowAddBookmark] = useState(false);
   const [bmLabel, setBmLabel] = useState("");
   const [bmUrl, setBmUrl] = useState("");
-  // Update notification
+  // Update notification + one-click apply (same /update/apply as Telemetry)
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [panelApplyConfirm, setPanelApplyConfirm] = useState(false);
+  const [panelApplying, setPanelApplying] = useState(false);
+  const [panelUpdateInFlight, setPanelUpdateInFlight] = useState(false);
+  const [panelUpdateLog, setPanelUpdateLog] = useState<string | null>(null);
 
   const isVisible = (widget: string) => widgetConfig[widget] !== false; // default visible
   const toggleWidget = (widget: string) => {
@@ -493,12 +497,71 @@ export default function Dashboard() {
           .get<UpdateInfo>("/telemetry/update-status")
           .then(setUpdateInfo)
           .catch(() => {});
+        api
+          .get<{ state?: string; last_log_line?: string | null }>("/update/status")
+          .then((s) => {
+            setPanelUpdateInFlight(s.state === "in_flight");
+            setPanelUpdateLog(s.last_log_line ?? null);
+            if (s.state === "succeeded" || s.state === "failed" || s.state === "rolled_back") {
+              setPanelApplying(false);
+            }
+          })
+          .catch(() => {});
       }
     };
     loadUpdateInfo();
     window.addEventListener("focus", loadUpdateInfo);
     return () => window.removeEventListener("focus", loadUpdateInfo);
-  }, []);
+  }, [isAdmin]);
+
+  // Poll while a panel update is running so the banner shows progress.
+  useEffect(() => {
+    if (!isAdmin || (!panelUpdateInFlight && !panelApplying)) return;
+    const id = setInterval(() => {
+      api
+        .get<{ state?: string; last_log_line?: string | null }>("/update/status")
+        .then((s) => {
+          setPanelUpdateInFlight(s.state === "in_flight");
+          setPanelUpdateLog(s.last_log_line ?? null);
+          if (s.state === "succeeded") {
+            setPanelApplying(false);
+            setActionMessage({ text: "Panel update completed. Reloading…", type: "success" });
+            setTimeout(() => window.location.reload(), 2000);
+          } else if (s.state === "failed" || s.state === "rolled_back") {
+            setPanelApplying(false);
+            setActionMessage({
+              text: s.state === "rolled_back" ? "Update rolled back — see Telemetry → Updates." : "Update failed — see Telemetry → Updates.",
+              type: "error",
+            });
+          }
+        })
+        .catch(() => {});
+    }, 2000);
+    return () => clearInterval(id);
+  }, [isAdmin, panelUpdateInFlight, panelApplying]);
+
+  const applyPanelUpdate = async () => {
+    if (!updateInfo?.update_available_version) return;
+    setPanelApplyConfirm(false);
+    setPanelApplying(true);
+    setPanelUpdateInFlight(true);
+    try {
+      await api.post("/update/apply", {
+        target_version: `v${updateInfo.update_available_version}`,
+      });
+      setActionMessage({
+        text: "Update started — binaries and UI will refresh; the admin UI may briefly disconnect.",
+        type: "success",
+      });
+    } catch (err) {
+      setPanelApplying(false);
+      setPanelUpdateInFlight(false);
+      setActionMessage({
+        text: err instanceof Error ? err.message : "Failed to start panel update",
+        type: "error",
+      });
+    }
+  };
 
   // Fetch real-time system endpoints (only needed when WS is disconnected)
   const fetchRealtimeData = useCallback(() => {
@@ -889,19 +952,76 @@ export default function Dashboard() {
 
       {/* Health banner moved to page header */}
 
-      {/* Update available banner */}
-      {updateInfo?.update_available && updateInfo.update_available_version && (
-        <div className="rounded-lg border border-rust-500/30 bg-rust-500/10 px-4 py-3 mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <svg className="w-5 h-5 text-rust-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-            <span className="text-sm text-rust-300">
-              <strong>JazPanel v{updateInfo.update_available_version}</strong> is available
-              <span className="text-dark-400 ml-1">(current: v{updateInfo.current_version})</span>
-            </span>
+      {/* Panel self-update — one-click apply (same API as Telemetry → Updates) */}
+      {((updateInfo?.update_available && updateInfo.update_available_version) || panelUpdateInFlight) && (
+        <div className="rounded-lg border border-rust-500/30 bg-rust-500/10 px-4 py-3 mb-6 space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <svg className="w-5 h-5 text-rust-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              <div className="min-w-0">
+                <span className="text-sm text-rust-300">
+                  {panelUpdateInFlight ? (
+                    <>Updating to <strong>v{updateInfo?.update_available_version || "…"}</strong>…</>
+                  ) : (
+                    <>
+                      <strong>JazPanel v{updateInfo?.update_available_version}</strong> is available
+                      <span className="text-dark-400 ml-1">(current: v{updateInfo?.current_version})</span>
+                    </>
+                  )}
+                </span>
+                {panelUpdateInFlight && panelUpdateLog && (
+                  <p className="text-[10px] text-dark-400 font-mono truncate mt-0.5">{panelUpdateLog}</p>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                to="/telemetry?tab=updates"
+                className="px-3 py-1.5 border border-dark-500 text-dark-200 hover:text-dark-50 hover:bg-dark-800 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+              >
+                Details
+              </Link>
+              {panelUpdateInFlight || panelApplying ? (
+                <button
+                  type="button"
+                  disabled
+                  className="px-3 py-1.5 bg-rust-500/60 text-white rounded-lg text-xs font-medium whitespace-nowrap opacity-80 cursor-wait"
+                >
+                  Updating…
+                </button>
+              ) : panelApplyConfirm ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setPanelApplyConfirm(false)}
+                    className="px-3 py-1.5 bg-dark-800 text-dark-300 hover:bg-dark-700 border border-dark-600 rounded-lg text-xs"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={applyPanelUpdate}
+                    className="px-3 py-1.5 bg-rust-500 hover:bg-rust-600 text-white rounded-lg text-xs font-medium whitespace-nowrap"
+                  >
+                    Yes, update now
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPanelApplyConfirm(true)}
+                  className="px-3 py-1.5 bg-rust-500 hover:bg-rust-600 text-white rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+                >
+                  Update now
+                </button>
+              )}
+            </div>
           </div>
-          <Link to="/telemetry?tab=updates" className="px-3 py-1.5 bg-rust-500 hover:bg-rust-600 text-white rounded-lg text-xs font-medium transition-colors whitespace-nowrap">
-            View Update
-          </Link>
+          {panelApplyConfirm && !panelUpdateInFlight && (
+            <p className="text-[10px] text-dark-400 pl-8">
+              Snapshots binaries + DB, downloads the release, restarts services (~brief UI blip). Auto-rollback on health-check failure.
+            </p>
+          )}
         </div>
       )}
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api";
 import ProvisionLog from "../components/ProvisionLog";
@@ -2537,8 +2537,26 @@ export default function Settings() {
         {/* AI-assisted build/deploy failure diagnosis (BYO API key) */}
         <AiDiagnosisSettings setMessage={setMessage} />
 
-        {/* MCP server (jazpanel-mcp) — read-only introspection for AI agents */}
-        <McpServerSettings setMessage={setMessage} onManageKeys={() => setTab("account")} />
+        {/* MCP — full setup lives on Admin → MCP */}
+        <div className="bg-dark-800 rounded-lg border border-dark-500 overflow-hidden">
+          <div className="px-5 py-3 border-b border-dark-600">
+            <h3 className="text-xs font-medium text-dark-300 uppercase font-mono tracking-widest">MCP Server</h3>
+            <p className="text-xs text-dark-200 mt-0.5">
+              Expose JazPanel to AI agents over the Model Context Protocol (Bearer <code>jp_</code> API keys).
+            </p>
+          </div>
+          <div className="p-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-dark-300">
+              One-click enable, client configs, and instructions are on the dedicated MCP page.
+            </p>
+            <Link
+              to="/mcp"
+              className="px-3 py-1.5 text-xs font-medium rounded-md bg-rust-500 text-white hover:bg-rust-600 shrink-0"
+            >
+              Open MCP setup →
+            </Link>
+          </div>
+        </div>
 
         {/* System Health */}
         <div className="bg-dark-800 rounded-lg border border-dark-500 overflow-hidden">
@@ -3191,181 +3209,6 @@ function AiDiagnosisSettings({ setMessage }: { setMessage: (m: { text: string; t
           >
             {saving ? "Saving..." : "Save AI Diagnosis Settings"}
           </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── MCP Server Component ─────────────────────────────────────────────────
-
-function McpServerSettings({ setMessage, onManageKeys }: { setMessage: (m: { text: string; type: string }) => void; onManageKeys: () => void }) {
-  const [enabled, setEnabled] = useState(false);
-  const [bindMode, setBindMode] = useState("loopback");
-  const [loaded, setLoaded] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [shownKey, setShownKey] = useState<string | null>(null);
-
-  const load = () => {
-    api.get<Record<string, string>>("/settings")
-      .then((data) => {
-        setEnabled(data.mcp_server_enabled === "true");
-        setBindMode(data.mcp_bind_mode || "loopback");
-        setLoaded(true);
-      })
-      .catch(() => setLoaded(true));
-  };
-
-  useEffect(() => { load(); }, []);
-
-  const endpoint = bindMode === "direct"
-    ? "Whatever address you set in /etc/jazpanel/mcp.env's LISTEN_ADDR — not proxied by nginx in this mode."
-    : `${window.location.origin}/mcp`;
-
-  const clientConfig = (key: string) => JSON.stringify({
-    mcpServers: {
-      jazpanel: {
-        url: `${window.location.origin}/mcp`,
-        headers: { Authorization: `Bearer ${key}` },
-      },
-    },
-  }, null, 2);
-
-  const enableMcp = async () => {
-    setBusy(true);
-    setShownKey(null);
-    try {
-      const created = await api.post<{ key: string }>("/api-keys", { name: "MCP server" });
-      if (!created.key) throw new Error("API key was not returned");
-      await api.post("/services/install/mcp", { api_key: created.key });
-      await api.put("/settings", {
-        mcp_server_enabled: "true",
-        mcp_bind_mode: bindMode,
-      });
-      setEnabled(true);
-      setShownKey(created.key);
-      setMessage({ text: "MCP server enabled — copy the key below into your MCP client (shown once).", type: "success" });
-      load();
-    } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : "Failed to enable MCP server", type: "error" });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const disableMcp = async () => {
-    setBusy(true);
-    try {
-      await api.post("/services/uninstall/mcp", {});
-      await api.put("/settings", {
-        mcp_server_enabled: "false",
-        mcp_bind_mode: bindMode,
-      });
-      setEnabled(false);
-      setShownKey(null);
-      setMessage({ text: "MCP server disabled. Revoke the API key under Account if you want to cut access.", type: "success" });
-      load();
-    } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : "Failed to disable MCP server", type: "error" });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const saveBindMode = async () => {
-    setBusy(true);
-    try {
-      await api.put("/settings", {
-        mcp_server_enabled: enabled ? "true" : "false",
-        mcp_bind_mode: bindMode,
-      });
-      setMessage({ text: "MCP bind mode saved", type: "success" });
-    } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : "Failed to save", type: "error" });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="bg-dark-800 rounded-lg border border-dark-500 overflow-hidden">
-      <div className="px-5 py-3 border-b border-dark-600">
-        <h3 className="text-xs font-medium text-dark-300 uppercase font-mono tracking-widest">MCP Server</h3>
-        <p className="text-xs text-dark-200 mt-0.5">
-          Expose JazPanel to AI agents over the Model Context Protocol (read + write tools). Uses the same <code>jp_</code> API keys as the CLI.
-        </p>
-      </div>
-      <div className="p-5 space-y-4">
-        <div className="flex items-center justify-between border border-dark-600 bg-dark-900/50 rounded p-4 gap-4">
-          <div>
-            <div className="text-sm font-medium text-dark-50">MCP server</div>
-            <p className="text-[10px] text-dark-300 mt-0.5">
-              Enable mints an API key, writes <code>/etc/jazpanel/mcp.token</code>, and runs <code>systemctl enable --now jazpanel-mcp</code>.
-            </p>
-          </div>
-          <div className="flex gap-2 shrink-0">
-            {!enabled ? (
-              <button
-                type="button"
-                disabled={busy || !loaded}
-                onClick={enableMcp}
-                className="px-3 py-1.5 text-xs font-medium rounded-md bg-rust-500 text-white hover:bg-rust-600 disabled:opacity-50"
-              >
-                {busy ? "Working…" : "Enable"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={busy || !loaded}
-                onClick={disableMcp}
-                className="px-3 py-1.5 text-xs font-medium rounded-md bg-dark-600 text-dark-100 hover:bg-dark-500 disabled:opacity-50"
-              >
-                {busy ? "Working…" : "Disable"}
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="mcp-bind-mode" className="block text-xs font-medium text-dark-100 mb-1">Bind mode</label>
-          <select
-            id="mcp-bind-mode"
-            value={bindMode}
-            onChange={(e) => setBindMode(e.target.value)}
-            className="w-full px-3 py-2 border border-dark-500 rounded-lg text-sm focus:ring-2 focus:ring-accent-500 outline-none bg-dark-900"
-          >
-            <option value="loopback">Loopback, proxied by nginx (recommended)</option>
-            <option value="direct">Direct bind (advanced — bypasses nginx and TLS)</option>
-          </select>
-          <p className="text-xs text-dark-300 mt-1">
-            Endpoint: <code className="font-mono text-dark-100">{endpoint}</code>
-          </p>
-          <button
-            type="button"
-            onClick={saveBindMode}
-            disabled={busy || !loaded}
-            className="mt-2 px-3 py-1.5 text-xs font-medium rounded-md bg-dark-600 text-dark-100 hover:bg-dark-500 disabled:opacity-50"
-          >
-            Save bind mode
-          </button>
-        </div>
-
-        {shownKey && (
-          <div className="border border-rust-500/40 bg-dark-900/50 rounded p-4 space-y-2">
-            <p className="text-xs font-medium text-dark-50">API key (copy now — not shown again)</p>
-            <code className="block text-[11px] break-all text-rust-300 font-mono">{shownKey}</code>
-            <p className="text-[10px] text-dark-300">Example Cursor / Claude MCP config:</p>
-            <pre className="text-[10px] overflow-x-auto text-dark-100 font-mono whitespace-pre-wrap">{clientConfig(shownKey)}</pre>
-          </div>
-        )}
-
-        <div className="border border-dark-600 bg-dark-900/50 rounded p-4 space-y-1.5">
-          <p className="text-xs font-medium text-dark-100">Manual alternative</p>
-          <ol className="text-[10px] text-dark-300 list-decimal list-inside space-y-0.5">
-            <li>Mint a key — <button type="button" onClick={onManageKeys} className="text-rust-400 hover:text-rust-300 underline">manage API keys</button>.</li>
-            <li>Save it to <code>/etc/jazpanel/mcp.token</code> (root:root, mode 600).</li>
-            <li>Run <code>systemctl enable --now jazpanel-mcp</code>.</li>
-          </ol>
         </div>
       </div>
     </div>

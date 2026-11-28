@@ -129,6 +129,7 @@ export const navGroups: NavGroup[] = [
       { to: "/users", label: "Users", iconName: "users", adminOnly: true },
       { to: "/container-policies", label: "Container Policies", iconName: "servers", adminOnly: true },
       { to: "/integrations", label: "Integrations", iconName: "extensions", adminOnly: true },
+      { to: "/mcp", label: "MCP", iconName: "extensions", adminOnly: true },
       { to: "/secrets", label: "Secrets", iconName: "secrets", adminOnly: true },
       { to: "/security", label: "Security", iconName: "security", adminOnly: true },
       { to: "/system", label: "System", iconName: "servers", adminOnly: true },

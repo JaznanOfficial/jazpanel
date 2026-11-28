@@ -12,16 +12,18 @@ no new permissions model. Mutating tools require `confirm=true`.
 - **A 4th binary**: `jazpanel-mcp` ships alongside `jazpanel-api`, `jazpanel-agent`
   and the `jazpanel` CLI, but is **not running by default** — opt-in only.
 - **Its own API key**: authenticates the same way the CLI does — a `jp_`
-  key minted from Settings → API Keys (or via **Settings → MCP → Enable**).
+  key minted from **My Account → API Keys** (or via **Admin → MCP → Enable**).
 - **Streamable HTTP only**: no stdio transport. Nginx proxies `/mcp` alongside
   `/api` and `/agent`.
 - **Attributed audit trail**: MCP-originated actions are recorded in the panel
   security audit log, tagged with the key that made them.
+- **Not a shell**: tools call the panel API only. There is no raw terminal /
+  arbitrary `exec` tool — use the in-panel Terminal for interactive shell access.
 
 ## Setup (recommended)
 
-1. Open **Settings → MCP Server** and click **Enable**.
-2. Copy the `jp_` key shown once and the example client config.
+1. Open **Admin → MCP** and click **Enable MCP**.
+2. Copy the `jp_` key shown once and the Cursor / Claude Desktop client config.
 3. Point your MCP client at `https://<your-panel-domain>/mcp` with
    `Authorization: Bearer jp_…`.
 
@@ -30,7 +32,7 @@ That flow mints the key, writes `/etc/jazpanel/mcp.token`, and runs
 
 ### Manual setup
 
-1. Mint a key under Settings → Account → API Keys.
+1. Mint a key under My Account → API Keys.
 2. Save it:
    ```
    echo 'jp_...' > /etc/jazpanel/mcp.token
@@ -70,5 +72,6 @@ Live `tools/list` against your instance is authoritative. Highlights:
 ## Security notes
 
 - Key model is the same as any other `jp_` API key (account-scoped).
-- Revoke a key from Settings → API Keys; the MCP server fails closed on the next call.
+- Revoke a key from My Account → API Keys; the MCP server fails closed on the next call.
+- Disable on **Admin → MCP** stops the unit but does not revoke the key.
 - Destructive tools refuse unless `confirm=true`.
