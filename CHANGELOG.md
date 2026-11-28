@@ -16,6 +16,14 @@ This is the first tagged GitHub Release with `jazpanel-*` pre-built binaries so 
 If no release is found, the installer says so and points at the build-from-source workaround.
 The release notes footer now links the correct raw install URL.
 
+### Fixed: three regression pins that blocked the first release
+
+`sandbox-paths` §7d mutation fixture used a GitHub URL that no longer matched the
+`.jazpanel.dev` hostname pattern after rebrand. `client-account-door` treated Settings'
+MCP enable `/api-keys` mint as a duplicated Account UI. Docs version stamps and the
+frontend lockfile lagged the 2.242.8 bump. Verified Metrics HTTP route count updated
+842 → 850 (550 backend + 300 agent).
+
 ### Menu Options: choose what each role sees (#131)
 
 Settings has a "Menu Options" tab where an administrator picks, per role, which side menu and top bar

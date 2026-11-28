@@ -1,6 +1,6 @@
 # JazPanel Feature Manifest
 
-> **Version**: v2.242.7 | **Total**: 60+ major features, ~285 capabilities
+> **Version**: v2.242.8 | **Total**: 60+ major features, ~285 capabilities
 >
 > This file is the single source of truth for what JazPanel offers.
 > Update it whenever features are added, changed, or removed.
@@ -242,7 +242,7 @@ honest:
 | Panel services RAM (agent + API) | ~49 MB | measured | 2026-11-25 |
 | Full-stack RAM (with bundled PostgreSQL) | ~120 MB | measured | 2026-11-25 |
 | App templates | 147 | derived | every commit |
-| HTTP routes | 842 (546 backend + 296 agent) | derived | every commit |
+| HTTP routes | 850 (550 backend + 300 agent) | derived | every commit |
 | Regression-pin assertions | 4625 (142 suites) | derived | every commit |
 | Frontend pages | 52 | derived | every commit |
 | DB migrations | 140 | derived | every commit |

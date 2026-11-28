@@ -194,9 +194,12 @@ fi
 
 # Per-ENDPOINT, not two file totals. Each self-service call must live in the
 # shared component and NOT be duplicated back into Settings.tsx.
+# Settings may still mint "/api-keys" once to enable the MCP server — that is
+# admin MCP setup, not a second Account API-keys UI.
+SETTINGS_C_NO_MCP=$(grep -vF 'name: "MCP server"' <<< "$SETTINGS_C" || true)
 for ep in '/auth/2fa/setup' '/auth/2fa/disable' '/auth/passkey/register/begin' '/auth/change-password' '/auth/sessions' '/api-keys'; do
   in_cards=$(grep -cF -- "\"$ep" <<< "$CARDS_C")
-  in_settings=$(grep -cF -- "\"$ep" <<< "$SETTINGS_C")
+  in_settings=$(grep -cF -- "\"$ep" <<< "$SETTINGS_C_NO_MCP")
   if [ "$in_cards" -ge 1 ] && [ "$in_settings" -eq 0 ]; then
     ok "C-$ep is called once, from the shared card"
   else

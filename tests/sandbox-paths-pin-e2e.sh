@@ -913,7 +913,9 @@ fi
 # actual demo hostname here would put an internal address in the tree for no
 # gain, and the pre-commit leak scan is right to complain about it.
 cp scripts/deploy-demo.sh "$FIXDIR/dd.sh"
-printf '\nDEMO_HOST=example.github.com/JaznanOfficial/jazpanel\n' >> "$FIXDIR/dd.sh"
+# Fixture must match the §7d pattern ([a-z0-9-]+\.jazpanel\.dev). A GitHub URL
+# path does not — that was a rebrand slip that made this mutation arm always red.
+printf '\nDEMO_HOST=example.jazpanel.dev\n' >> "$FIXDIR/dd.sh"
 if has_code "$FIXDIR/dd.sh" -E -e '/home/[a-z]|[a-z0-9-]+\.jazpanel\.dev'; then
   ok "§7d's hardcoded-hostname arm still fires when a hostname is really in code"
 else
