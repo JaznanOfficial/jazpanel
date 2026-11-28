@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JazPanel — Setup</title>
+  <meta name="description" content="Install and set up JazPanel: server panel, MCP for AI agents, and Nod deploy." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">Jaz<span>Panel</span></a>
+    <nav>
+      <a href="#install">Install</a>
+      <a href="#login">First login</a>
+      <a href="#mcp">MCP</a>
+      <a href="#nod">Nod</a>
+      <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Self-hosted · Docker-native · Rust</p>
+      <h1>Set up JazPanel</h1>
+      <p class="lede">
+        Free server control panel. Install on a VPS, open the UI, then optionally
+        connect an AI agent over MCP — including deploying Nod.
+      </p>
+      <pre class="cmd" id="install-cmd"><code>curl -sL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/scripts/install.sh | sudo bash</code></pre>
+      <button type="button" class="copy" data-copy="#install-cmd">Copy install command</button>
+    </section>
+
+    <section id="requirements">
+      <h2>Requirements</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Item</th><th>Minimum</th><th>Recommended</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OS</td><td>Ubuntu 20+, Debian 11+, Rocky/Alma 9+, Fedora 39+</td><td>Ubuntu 22.04 LTS</td></tr>
+            <tr><td>Arch</td><td>x86_64 or ARM64</td><td>x86_64</td></tr>
+            <tr><td>RAM</td><td>512&nbsp;MB</td><td>1&nbsp;GB+ (8&nbsp;GB+ if you run Nod)</td></tr>
+            <tr><td>Disk</td><td>10&nbsp;GB</td><td>20&nbsp;GB+</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Docker and Nginx are installed by the setup script if missing.</p>
+    </section>
+
+    <section id="install">
+      <h2>1. Install</h2>
+      <p>On a fresh VPS as root:</p>
+      <pre class="cmd"><code>curl -sL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/scripts/install.sh | sudo bash</code></pre>
+
+      <h3>With a domain (trusted HTTPS)</h3>
+      <pre class="cmd"><code>PANEL_DOMAIN=panel.example.com curl -sL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/scripts/install.sh | sudo bash</code></pre>
+
+      <h3>From a release tag</h3>
+      <pre class="cmd"><code>JAZPANEL_VERSION=v2.242.7 curl -sL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/scripts/install.sh | sudo bash</code></pre>
+
+      <h3>Clone and run setup yourself</h3>
+      <pre class="cmd"><code>git clone https://github.com/JaznanOfficial/jazpanel.git /opt/jazpanel
+cd /opt/jazpanel
+sudo bash scripts/setup.sh</code></pre>
+
+      <p>The installer places the tree in <code>/opt/jazpanel</code>, configs in <code>/etc/jazpanel</code>, and binaries as <code>jazpanel-api</code>, <code>jazpanel-agent</code>, <code>jazpanel</code>, and optional <code>jazpanel-mcp</code>.</p>
+    </section>
+
+    <section id="login">
+      <h2>2. First login</h2>
+      <ol>
+        <li>Open <code>https://YOUR_SERVER_IP:8443</code> (or <code>https://PANEL_DOMAIN</code> if you set one).</li>
+        <li>Without a domain you get a self-signed cert — continue past the browser warning (passwords are still encrypted in transit).</li>
+        <li>Create the admin email and password.</li>
+        <li>You land on the dashboard.</li>
+      </ol>
+
+      <h3>First steps in the UI</h3>
+      <ul>
+        <li><strong>Sites</strong> — create a site (static, PHP, Node, Python, or reverse proxy) and let SSL provision.</li>
+        <li><strong>Docker Apps</strong> — one-click templates.</li>
+        <li><strong>Settings</strong> — enable 2FA / passkeys; configure backups.</li>
+        <li><strong>CLI</strong> — <code>jazpanel diagnose</code> on the box.</li>
+      </ul>
+    </section>
+
+    <section id="dns">
+      <h2>3. Point DNS at the server</h2>
+      <pre class="cmd"><code>Type: A
+Name: @   (or your subdomain)
+Value: YOUR_SERVER_PUBLIC_IP
+TTL: Auto</code></pre>
+      <p>Add a matching site in JazPanel; Let’s Encrypt runs when DNS resolves.</p>
+    </section>
+
+    <section id="mcp">
+      <h2>4. MCP (AI agents)</h2>
+      <p>
+        <code>jazpanel-mcp</code> exposes the panel REST API to Cursor, Claude, and other MCP clients
+        over Streamable HTTP at <code>/mcp</code>. Auth is the same <code>jp_</code> API keys as the CLI.
+        Mutating tools require <code>confirm=true</code>.
+      </p>
+
+      <h3>Enable from the panel (recommended)</h3>
+      <ol>
+        <li>Open <strong>Settings → MCP Server</strong>.</li>
+        <li>Click <strong>Enable</strong> — this mints a <code>jp_</code> key, writes <code>/etc/jazpanel/mcp.token</code>, and runs <code>systemctl enable --now jazpanel-mcp</code>.</li>
+        <li>Copy the key (shown once) and the example client config.</li>
+        <li>Point your client at <code>https://YOUR_PANEL/mcp</code> with <code>Authorization: Bearer jp_…</code>.</li>
+      </ol>
+
+      <h3>Example client config</h3>
+      <pre class="cmd"><code>{
+  "mcpServers": {
+    "jazpanel": {
+      "url": "https://YOUR_PANEL_HOST/mcp",
+      "headers": {
+        "Authorization": "Bearer jp_YOUR_KEY"
+      }
+    }
+  }
+}</code></pre>
+
+      <h3>Manual enable</h3>
+      <pre class="cmd"><code>echo 'jp_...' > /etc/jazpanel/mcp.token
+chown root:root /etc/jazpanel/mcp.token
+chmod 600 /etc/jazpanel/mcp.token
+systemctl enable --now jazpanel-mcp</code></pre>
+    </section>
+
+    <section id="nod">
+      <h2>5. Deploy Nod</h2>
+      <p>
+        <a href="https://nod.n8n.io/">Nod</a> (n8n’s personal agent) installs as a
+        <strong>Settings → Services</strong> installer — same pattern as Redis — not as a generic Compose stack
+        (stacks correctly block <code>docker.sock</code>).
+      </p>
+      <p><strong>Do not</strong> use Nod’s Compose <code>https</code> profile; it binds host 80/443 and fights the panel’s nginx.</p>
+
+      <h3>From the UI</h3>
+      <ol>
+        <li><strong>Settings → Services → Nod → Install</strong> (first build can take a long time; ~8&nbsp;GB RAM recommended).</li>
+        <li><strong>Sites → New</strong> — runtime <em>proxy</em>, port <code>4310</code>, your domain.</li>
+        <li>Wait for SSL. Open the site and paste <code>NOD_AUTH_TOKEN</code> from the install result / <code>/var/lib/jazpanel/nod/deployment/self-host/.env</code>.</li>
+      </ol>
+
+      <h3>From MCP</h3>
+      <ol>
+        <li><code>install_service</code> — <code>service=nod</code>, optional <code>body={ "domain": "nod.example.com" }</code>, <code>confirm=true</code></li>
+        <li><code>create_site</code> — <code>runtime=proxy</code>, <code>proxy_port=4310</code>, your domain, <code>confirm=true</code></li>
+        <li><code>issue_ssl</code> — that site id, <code>confirm=true</code></li>
+      </ol>
+    </section>
+
+    <section id="ops">
+      <h2>Useful commands</h2>
+      <pre class="cmd"><code>systemctl status jazpanel-api jazpanel-agent
+journalctl -u jazpanel-api -f
+jazpanel diagnose
+systemctl status jazpanel-mcp   # after MCP enable</code></pre>
+    </section>
+
+    <section id="links">
+      <h2>Links</h2>
+      <ul>
+        <li><a href="https://github.com/JaznanOfficial/jazpanel">Repository</a></li>
+        <li><a href="https://github.com/JaznanOfficial/jazpanel/blob/main/docs/getting-started.md">getting-started.md</a></li>
+        <li><a href="https://github.com/JaznanOfficial/jazpanel/blob/main/docs/guides/mcp.md">MCP guide</a></li>
+        <li><a href="https://github.com/JaznanOfficial/jazpanel/releases">Releases</a></li>
+        <li><a href="https://github.com/ovexro/dockpanel">Upstream DockPanel</a> (AGPL fork base)</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>JazPanel · AGPL-3.0 · <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a></p>
+  </footer>
+
+  <script>
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const el = document.querySelector(btn.getAttribute("data-copy"));
+        const text = el ? el.innerText.trim() : "";
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = prev; }, 1500);
+        } catch (_) {
+          btn.textContent = "Select and copy manually";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

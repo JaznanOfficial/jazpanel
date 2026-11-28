@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JaznanOfficial/jazpanel">Website</a> &bull;
-  <a href="https://github.com/JaznanOfficial/jazpanel">Docs</a> &bull;
+  <a href="https://jaznanofficial.github.io/jazpanel/">Setup guide</a> &bull;
+  <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a> &bull;
   <a href="CHANGELOG.md">Changelog</a> &bull;
   <a href="https://github.com/JaznanOfficial/jazpanel/discussions">Discussions</a>
 </p>
