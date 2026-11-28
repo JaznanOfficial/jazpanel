@@ -6,6 +6,7 @@
 # Modes:
 #   Default:              Clone repo, download pre-built binaries (fast, no Rust needed)
 #   BUILD_FROM_SOURCE=1:  Clone repo, build from source (requires Rust, ~3GB RAM)
+#   FORCE_REINSTALL=1:    Always run full setup.sh even if already installed
 #
 set -euo pipefail
 
@@ -68,6 +69,16 @@ if [ "${BUILD_FROM_SOURCE:-0}" != "1" ]; then
     export INSTALL_FROM_RELEASE=1
 fi
 
-# Run setup
+# Already installed → update only (not a full setup re-run)
+if [ "${FORCE_REINSTALL:-0}" != "1" ] \
+    && [ -x /usr/local/bin/jazpanel-api ] \
+    && [ -f /etc/jazpanel/api.env ] \
+    && [ -f /etc/systemd/system/jazpanel-api.service ]; then
+    echo -e "${GREEN}[+]${NC} Existing install detected — running update (not full setup)"
+    echo -e "    Tip: FORCE_REINSTALL=1 to force a full setup.sh re-run"
+    exec bash "$INSTALL_DIR/scripts/update.sh"
+fi
+
+# First-time install
 echo -e "${GREEN}[+]${NC} Running setup..."
 exec bash "$INSTALL_DIR/scripts/setup.sh"

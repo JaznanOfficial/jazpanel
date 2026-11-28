@@ -1,6 +1,6 @@
 # JazPanel Feature Manifest
 
-> **Version**: v2.242.8 | **Total**: 60+ major features, ~285 capabilities
+> **Version**: v2.242.9 | **Total**: 60+ major features, ~285 capabilities
 >
 > This file is the single source of truth for what JazPanel offers.
 > Update it whenever features are added, changed, or removed.

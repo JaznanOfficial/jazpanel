@@ -1,6 +1,6 @@
 [package]
 name = "jazpanel-api"
-version = "2.242.8"
+version = "2.242.9"
 license = "AGPL-3.0-only"
 edition = "2024"
 

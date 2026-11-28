@@ -198,7 +198,7 @@ dependencies = [
 
 [[package]]
 name = "jazpanel"
-version = "2.242.8"
+version = "2.242.9"
 dependencies = [
  "clap",
  "clap_complete",

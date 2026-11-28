@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [2.242.9]
+
+### Installer: update when already installed
+
+`curl …/scripts/install.sh` on a box that already has JazPanel now runs `update.sh`
+instead of a full `setup.sh` re-run. Use `FORCE_REINSTALL=1` to force setup again.
+The post-install tip points at Dashboard → Update now as well as the CLI update script.
+
+### Dashboard: one-click panel update + Admin MCP page
+
+Dashboard shows an Update now control that applies the same `update.sh` path as the
+CLI (`POST /update/apply`). Admin → MCP is a dedicated page for one-click enable and
+client config snippets.
+
 ## [2.242.8]
 
 ### Installer: JazPanel banner and first published release binaries

@@ -2176,7 +2176,8 @@ print_summary() {
     echo -e "    4. Run diagnostics (Diagnostics → Run Scan)"
     echo ""
     echo -e "  ${BOLD}Docs:${NC}     https://github.com/JaznanOfficial/jazpanel"
-    echo -e "  ${YELLOW}Update:${NC}   Run: bash /opt/jazpanel/scripts/update.sh"
+    echo -e "  ${YELLOW}Update:${NC}   Dashboard → Update now (when a release is available)"
+    echo -e "            or: bash /opt/jazpanel/scripts/update.sh"
     echo ""
 }
 
