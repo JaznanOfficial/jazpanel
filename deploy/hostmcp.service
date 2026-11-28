@@ -8,7 +8,7 @@ Type=simple
 User=hostmcp
 Group=hostmcp
 Environment=HOSTMCP_DATA_DIR=/var/lib/hostmcp
-Environment=HOSTMCP_BIND=127.0.0.1:8787
+Environment=HOSTMCP_BIND=0.0.0.0:8787
 EnvironmentFile=-/etc/hostmcp/env
 ExecStart=/usr/local/bin/hostmcp serve
 Restart=on-failure
@@ -17,9 +17,7 @@ NoNewPrivileges=false
 ProtectSystem=full
 ProtectHome=read-only
 PrivateTmp=true
-ReadWritePaths=/var/lib/hostmcp /tmp
-AmbientCapabilities=
-CapabilityBoundingSet=
+ReadWritePaths=/var/lib/hostmcp /tmp /etc/hostmcp
 
 [Install]
 WantedBy=multi-user.target

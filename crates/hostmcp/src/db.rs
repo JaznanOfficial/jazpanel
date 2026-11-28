@@ -67,6 +67,12 @@ impl Db {
                 tool TEXT NOT NULL,
                 detail TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS console_sessions (
+                token_hash TEXT PRIMARY KEY NOT NULL,
+                username TEXT NOT NULL,
+                expires_at TEXT NOT NULL
+            );
             ",
         )?;
         Ok(Self {
@@ -92,8 +98,57 @@ impl Db {
                 "INSERT INTO users (username, password_hash, created_at) VALUES (?1, ?2, ?3)",
                 params![username, password_hash, now],
             )?;
-            // Changing password invalidates sessions
+            // Changing password invalidates MCP + console sessions
             conn.execute("UPDATE tokens SET revoked = 1", [])?;
+            conn.execute("DELETE FROM console_sessions", [])?;
+            Ok(())
+        })
+    }
+
+    pub fn create_console_session(&self, token_hash: &str, username: &str, expires_at: &str) -> Result<()> {
+        self.with_conn_mut(|conn| {
+            conn.execute(
+                "INSERT INTO console_sessions (token_hash, username, expires_at) VALUES (?1, ?2, ?3)",
+                params![token_hash, username, expires_at],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub fn console_session_user(&self, token_hash: &str) -> Result<Option<String>> {
+        self.with_conn(|conn| {
+            let row = conn
+                .query_row(
+                    "SELECT username, expires_at FROM console_sessions WHERE token_hash = ?1",
+                    params![token_hash],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+                )
+                .optional()?;
+            let Some((username, expires_at)) = row else {
+                return Ok(None);
+            };
+            let expires = chrono::DateTime::parse_from_rfc3339(&expires_at)
+                .map_err(|e| anyhow::anyhow!("bad console session expiry: {e}"))?;
+            if expires < chrono::Utc::now() {
+                return Ok(None);
+            }
+            Ok(Some(username))
+        })
+    }
+
+    pub fn delete_console_session(&self, token_hash: &str) -> Result<()> {
+        self.with_conn_mut(|conn| {
+            conn.execute(
+                "DELETE FROM console_sessions WHERE token_hash = ?1",
+                params![token_hash],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub fn clear_console_sessions(&self) -> Result<()> {
+        self.with_conn_mut(|conn| {
+            conn.execute("DELETE FROM console_sessions", [])?;
             Ok(())
         })
     }

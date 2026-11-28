@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>HostMCP setup</title>
-  <meta name="description" content="Install HostMCP on a Linux VPS, get an HTTPS MCP URL, and connect Claude, Cursor, or ChatGPT with OAuth."/>
+  <meta name="description" content="Install HostMCP on a Linux VPS, open the web setup UI, and connect Claude, Cursor, or ChatGPT with OAuth."/>
   <meta property="og:title" content="HostMCP setup"/>
   <meta property="og:description" content="One-command remote MCP for your Linux server."/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -19,8 +19,8 @@
     <a class="brand" href="#top">HostMCP</a>
     <nav>
       <a href="#install">Install</a>
+      <a href="#setup">Setup UI</a>
       <a href="#connect">Connect</a>
-      <a href="#tools">Tools</a>
       <a href="https://github.com/JaznanOfficial/jazpanel">GitHub</a>
     </nav>
   </header>
@@ -29,7 +29,7 @@
     <section class="hero">
       <p class="kicker">Self-hosted MCP for Linux</p>
       <h1>HostMCP</h1>
-      <p class="lead">Install on a VPS. Get an HTTPS MCP endpoint. Sign in once with OAuth. Your AI client can run shell and file tools on that machine.</p>
+      <p class="lead">Install on a VPS. Open the web UI on your server IP. Create an admin account. Connect Claude, Cursor, or ChatGPT with OAuth.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#install">Install now</a>
         <a class="btn ghost" href="https://github.com/JaznanOfficial/jazpanel/releases">Releases</a>
@@ -38,37 +38,35 @@
 
     <section id="install" class="panel">
       <h2>Install</h2>
-      <p>Point a DNS A or AAAA record at the server. Open ports 80 and 443. Then run as root on Debian or Ubuntu:</p>
+      <p>Run as root on Debian or Ubuntu. No domain or password prompts in the terminal.</p>
       <div class="cmd">
         <pre id="install-cmd">curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash</pre>
         <button type="button" class="copy" data-copy="install-cmd" aria-label="Copy install command">Copy</button>
       </div>
-      <p>The script asks for your domain, admin username, and password. It installs the binary, starts the service, and puts Caddy in front with Let's Encrypt.</p>
+      <p>The installer prints a HostMCP banner and the URL to open, usually <code>http://YOUR_IP:8787</code>.</p>
       <ul class="reqs">
         <li>Debian or Ubuntu, x86_64 or arm64</li>
-        <li>DNS already resolving to the box</li>
-        <li>Ports 80 and 443 reachable from the internet</li>
+        <li>TCP port 8787 reachable (open the firewall if needed)</li>
       </ul>
-      <p class="note">Automation still works with <code>DOMAIN=...</code>, <code>HOSTMCP_PASSWORD=...</code>, or <code>bash -s -- your.domain</code>.</p>
     </section>
 
-    <section id="after" class="panel">
-      <h2>After install</h2>
-      <p>Open the on-server setup page:</p>
-      <pre class="plain">https://YOUR_DOMAIN/</pre>
-      <p>MCP URL for clients:</p>
-      <pre class="plain">https://YOUR_DOMAIN/mcp</pre>
+    <section id="setup" class="panel">
+      <h2>Setup UI</h2>
+      <p>Open the printed URL in a browser:</p>
+      <pre class="plain">http://YOUR_SERVER_IP:8787</pre>
+      <p>Create your admin username and password. The console then shows the MCP URL and client connect commands.</p>
     </section>
 
     <section id="connect" class="panel">
       <h2>Connect a client</h2>
+      <p>Use the MCP URL from the console (often <code>http://YOUR_IP:8787/mcp</code>).</p>
 
       <h3>Claude Code</h3>
       <div class="cmd">
-        <pre id="claude-cmd">claude mcp add --transport http hostmcp https://YOUR_DOMAIN/mcp</pre>
+        <pre id="claude-cmd">claude mcp add --transport http hostmcp http://YOUR_SERVER_IP:8787/mcp</pre>
         <button type="button" class="copy" data-copy="claude-cmd" aria-label="Copy Claude command">Copy</button>
       </div>
-      <p>Run <code>/mcp</code>, open the browser login, and use the username and password from install.</p>
+      <p>Run <code>/mcp</code> and finish browser OAuth with your admin account.</p>
 
       <h3>Cursor</h3>
       <p>Put this in <code>~/.cursor/mcp.json</code>:</p>
@@ -76,16 +74,15 @@
         <pre id="cursor-cmd">{
   "mcpServers": {
     "hostmcp": {
-      "url": "https://YOUR_DOMAIN/mcp"
+      "url": "http://YOUR_SERVER_IP:8787/mcp"
     }
   }
 }</pre>
         <button type="button" class="copy" data-copy="cursor-cmd" aria-label="Copy Cursor config">Copy</button>
       </div>
-      <p>Cursor opens the HostMCP login page for OAuth.</p>
 
       <h3>ChatGPT and other remote MCP clients</h3>
-      <p>Add a custom connector with URL <code>https://YOUR_DOMAIN/mcp</code>. The client discovers OAuth from protected-resource metadata.</p>
+      <p>Add a custom connector with the same MCP URL. OAuth is discovered automatically.</p>
     </section>
 
     <section id="tools" class="panel">
@@ -108,21 +105,7 @@
 
     <section id="security" class="panel warn">
       <h2>Security</h2>
-      <p>An authenticated client gets shell access as the HostMCP service user. Passwordless sudo is on by default. Use a dedicated VPS, a strong password, and HTTPS only. Details are in <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">SECURITY.md</a>.</p>
-    </section>
-
-    <section id="develop" class="panel">
-      <h2>Local development</h2>
-      <div class="cmd">
-        <pre id="dev-cmd">cargo build -p hostmcp --release
-export HOSTMCP_DATA_DIR=./data
-export HOSTMCP_BIND=127.0.0.1:8787
-export HOSTMCP_PUBLIC_URL=http://127.0.0.1:8787
-./target/release/hostmcp set-auth admin
-./target/release/hostmcp serve</pre>
-        <button type="button" class="copy" data-copy="dev-cmd" aria-label="Copy development commands">Copy</button>
-      </div>
-      <p>For production TLS, put Caddy in front. See <code>deploy/</code> in the repo.</p>
+      <p>An authenticated client gets shell access as the HostMCP service user. Passwordless sudo is on by default. Prefer a dedicated VPS and a strong admin password. Details are in <a href="https://github.com/JaznanOfficial/jazpanel/blob/main/SECURITY.md">SECURITY.md</a>.</p>
     </section>
   </main>
 

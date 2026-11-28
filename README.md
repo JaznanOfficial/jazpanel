@@ -2,19 +2,17 @@
 
 **One-command remote MCP for your Linux server.**
 
-Install on a VPS, get an HTTPS MCP URL, connect Claude / Cursor / ChatGPT with one-click OAuth, and let the agent use shell + filesystem tools on that host.
-
 ```bash
 curl -fsSL https://raw.githubusercontent.com/JaznanOfficial/jazpanel/main/install.sh | sudo bash
 ```
 
-The installer asks for your domain, admin username, and password. Open `https://YOUR_DOMAIN/` for the on-server setup page and MCP URL (`https://YOUR_DOMAIN/mcp`).
+Open `http://YOUR_SERVER_IP:8787`, create an admin account in the browser, then connect Claude, Cursor, or ChatGPT to the MCP URL shown in the console.
 
-Full install guide: [jaznanofficial.github.io/jazpanel](https://jaznanofficial.github.io/jazpanel/)
+Setup guide: [jaznanofficial.github.io/jazpanel](https://jaznanofficial.github.io/jazpanel/)
 
 ## What it is
 
-HostMCP is a single Rust binary that runs **on** the server (agent-on-host). It is not a laptop SSH MCP that dials out. AI clients talk Streamable HTTP MCP to `/mcp` after OAuth 2.1 (PKCE).
+HostMCP is a Rust binary that runs on the server. AI clients talk Streamable HTTP MCP at `/mcp` after OAuth 2.1 (PKCE).
 
 ### Tools
 
@@ -26,58 +24,43 @@ HostMCP is a single Rust binary that runs **on** the server (agent-on-host). It 
 
 ## Connect
 
+After install, the console shows copy-paste commands. Typical shapes:
+
 ### Claude Code
 
 ```bash
-claude mcp add --transport http hostmcp https://YOUR_DOMAIN/mcp
+claude mcp add --transport http hostmcp http://YOUR_SERVER_IP:8787/mcp
 ```
 
 Then `/mcp` and complete browser login.
 
 ### Cursor
 
-Add to `~/.cursor/mcp.json`:
-
 ```json
 {
   "mcpServers": {
     "hostmcp": {
-      "url": "https://YOUR_DOMAIN/mcp"
+      "url": "http://YOUR_SERVER_IP:8787/mcp"
     }
   }
 }
 ```
 
-### ChatGPT / other remote MCP clients
-
-Create a custom connector with URL `https://YOUR_DOMAIN/mcp`. Clients discover OAuth via `/.well-known/oauth-protected-resource/mcp`.
-
-## Manual install
+## Manual / develop
 
 ```bash
-# binary from releases → /usr/local/bin/hostmcp
-export HOSTMCP_DATA_DIR=/var/lib/hostmcp
-export HOSTMCP_BIND=127.0.0.1:8787
-export HOSTMCP_PUBLIC_URL=https://YOUR_DOMAIN
-hostmcp set-auth admin
-hostmcp serve
+cargo build -p hostmcp --release
+export HOSTMCP_DATA_DIR=./data
+export HOSTMCP_BIND=0.0.0.0:8787
+export HOSTMCP_PUBLIC_URL=http://127.0.0.1:8787
+./target/release/hostmcp serve
 ```
 
-Put Caddy (or another reverse proxy) in front with TLS. See [`deploy/Caddyfile.example`](deploy/Caddyfile.example) and [`deploy/hostmcp.service`](deploy/hostmcp.service).
-
-## Develop
-
-```bash
-cargo build -p hostmcp
-HOSTMCP_DATA_DIR=./data HOSTMCP_PUBLIC_URL=http://127.0.0.1:8787 \
-  cargo run -p hostmcp -- set-auth admin --password 'devpass'
-HOSTMCP_DATA_DIR=./data HOSTMCP_PUBLIC_URL=http://127.0.0.1:8787 \
-  cargo run -p hostmcp -- serve
-```
+Open the setup UI, create admin, then connect clients. For production HTTPS, put Caddy in front and set `HOSTMCP_PUBLIC_URL` (also editable in the console).
 
 ## Security
 
-This grants an AI agent shell access on the machine (passwordless sudo is enabled by the installer by default). Read [SECURITY.md](SECURITY.md).
+An authenticated AI client gets shell access on the machine (passwordless sudo is enabled by the installer by default). Read [SECURITY.md](SECURITY.md).
 
 ## License
 

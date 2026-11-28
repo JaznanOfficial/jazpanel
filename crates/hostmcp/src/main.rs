@@ -4,7 +4,7 @@ mod jobs;
 mod mcp;
 mod oauth;
 mod server;
-mod setup_page;
+mod ui;
 
 use std::io::{Write, stdin, stdout};
 use std::sync::Arc;
@@ -37,26 +37,20 @@ enum Commands {
     Serve,
     /// Set the single admin username/password (prompts for password)
     SetAuth {
-        /// Username
         username: String,
-        /// Password (prefer prompt; env HOSTMCP_PASSWORD also accepted)
         #[arg(long, env = "HOSTMCP_PASSWORD")]
         password: Option<String>,
     },
-    /// Show basic status
     Status,
-    /// Session management
     Sessions {
         #[command(subcommand)]
         action: SessionCmd,
     },
-    /// Print version
     Version,
 }
 
 #[derive(Subcommand, Debug)]
 enum SessionCmd {
-    /// Revoke all access/refresh tokens
     Revoke,
 }
 
@@ -93,9 +87,7 @@ fn open_store() -> Result<(Config, OAuthStore)> {
 async fn cmd_serve() -> Result<()> {
     let (config, oauth) = open_store()?;
     if !oauth.has_user()? {
-        bail!(
-            "no admin user configured — run `hostmcp set-auth <username>` first"
-        );
+        tracing::warn!("no admin yet — open {} to create one", config.public_url);
     }
     let state = Arc::new(AppState {
         config,
@@ -124,7 +116,6 @@ fn cmd_set_auth(username: &str, password: Option<String>) -> Result<()> {
             if p != p2 {
                 bail!("passwords do not match");
             }
-            // consume leftover stdin if any
             let _ = stdin();
             p
         }
@@ -148,7 +139,7 @@ fn cmd_status() -> Result<()> {
     println!("mcp:       {}", config.mcp_url());
     println!(
         "user:      {}",
-        user.as_deref().unwrap_or("(not configured)")
+        user.as_deref().unwrap_or("(not configured — open setup UI)")
     );
     Ok(())
 }

@@ -15,7 +15,7 @@ impl Config {
             .map(PathBuf::from)
             .unwrap_or_else(|_| default_data_dir());
 
-        let bind = std::env::var("HOSTMCP_BIND").unwrap_or_else(|_| "127.0.0.1:8787".into());
+        let bind = std::env::var("HOSTMCP_BIND").unwrap_or_else(|_| "0.0.0.0:8787".into());
 
         let public_url = std::env::var("HOSTMCP_PUBLIC_URL")
             .unwrap_or_else(|_| format!("http://{}", bind));
